@@ -32,7 +32,7 @@ DayPlan.date is an extra check that runs after decoding.
 
 import os
 import re
-from typing import Literal, Optional
+from typing import Literal
 
 from google.adk.agents import Agent, SequentialAgent
 from google.adk.tools.agent_tool import AgentTool
@@ -65,8 +65,11 @@ class Activity(BaseModel):
 class DayPlan(BaseModel):
     date: str = Field(description="Date in ISO format YYYY-MM-DD")
     condition: str = Field(description="Expected weather condition")
-    temp_min_c: Optional[float] = Field(default=None, ge=-60, le=60)
-    temp_max_c: Optional[float] = Field(default=None, ge=-60, le=60)
+    # Required, not Optional: Optional + ge/le inside nested bounded lists
+    # (days ≤ 7 × activities ≤ 4) exceeds Gemini's grammar state limit
+    # ("too many states for serving").
+    temp_min_c: float = Field(ge=-60, le=60, description="Minimum temperature in °C")
+    temp_max_c: float = Field(ge=-60, le=60, description="Maximum temperature in °C")
     activities: list[Activity] = Field(min_length=1, max_length=4)
 
     @field_validator("date")
