@@ -1,4 +1,4 @@
-# Section 2 — Testing & Evaluation · Solution
+# Section 3 — Testing & Evaluation · Solution
 
 The structured travel planner from Section 1, tested on the three layers from
 the lecture.
@@ -9,13 +9,13 @@ From the repo root:
 
 ```bash
 # deterministic tests (no LLM, no network)
-.venv/bin/pytest lecture6/02_testing_evaluation/solution
+.venv/bin/pytest lecture6/03_testing_evaluation/solution
 
 # LLM evaluation (needs GEMINI_API_KEY for the judge)
-RUN_LLM_EVALS=1 .venv/bin/pytest -m llm -s lecture6/02_testing_evaluation/solution
+RUN_LLM_EVALS=1 .venv/bin/pytest -m llm -s lecture6/03_testing_evaluation/solution
 
 # or chat with the same agent in the browser
-.venv/bin/adk web lecture6/02_testing_evaluation/solution
+.venv/bin/adk web lecture6/03_testing_evaluation/solution
 ```
 
 
@@ -42,7 +42,7 @@ cp .env.example .env
 ## 1. Deterministic tests (fast, free, no API key needed)
 
 ```bash
-cd lecture6/02_testing_evaluation/solution
+cd lecture6/03_testing_evaluation/solution
 ../../../.venv/bin/pytest
 ```
 
@@ -51,7 +51,7 @@ Expected: `18 passed, 1 skipped` (the skipped one is the LLM evaluation).
 ## 2. LLM evaluation with pytest
 
 ```bash
-cd lecture6/02_testing_evaluation/solution
+cd lecture6/03_testing_evaluation/solution
 RUN_LLM_EVALS=1 ../../../.venv/bin/pytest -m llm -s
 ```
 
@@ -67,9 +67,9 @@ Override with `JUDGE_MODEL=<model>`.
 
 ```bash
 # from the repo root
-.venv/bin/adk eval lecture6/02_testing_evaluation/solution/travel_planner \
-    lecture6/02_testing_evaluation/solution/evals/travel_planner.test.json \
-    --config_file_path lecture6/02_testing_evaluation/solution/evals/test_config.json
+.venv/bin/adk eval lecture6/03_testing_evaluation/solution/travel_planner \
+    lecture6/03_testing_evaluation/solution/evals/travel_planner.test.json \
+    --config_file_path lecture6/03_testing_evaluation/solution/evals/test_config.json
 ```
 
 Run a single case by appending `:<eval_id>` to the eval set path, e.g.
@@ -78,7 +78,7 @@ Run a single case by appending `:<eval_id>` to the eval set path, e.g.
 ## 4. Inspect in the web UI
 
 ```bash
-.venv/bin/adk web lecture6/02_testing_evaluation/solution
+.venv/bin/adk web lecture6/03_testing_evaluation/solution
 ```
 
 Select `travel_planner` to chat with the same agent the tests cover.

@@ -57,7 +57,7 @@ the course. Set `USE_LOCAL_LLM=false` to switch to Google Gemini instead.
 | `OPENAI_API_KEY` | **Default** — FH Lion (Lectures 5, 6, 7 LangChain + CrewAI); or OpenAI itself for Lecture 7 OpenAI Agents SDK | FH Technikum Wien, or OpenAI dashboard |
 | `OPENAI_BASE_URL` | FH Lion endpoint URL (preset in `.env.example`) | — |
 | `USE_LOCAL_LLM` | `true` (default) → FH Lion; `false` → Gemini (Lectures 5 & 6) | — |
-| `GEMINI_API_KEY` | Only needed when `USE_LOCAL_LLM=false`, or for the LLM-judge in Lecture 6 · Section 2 | https://aistudio.google.com/app/api-keys |
+| `GEMINI_API_KEY` | Only needed when `USE_LOCAL_LLM=false`, or for the LLM-judges in Lecture 6 · Sections 2 + 3 | https://aistudio.google.com/app/api-keys |
 | `DATABASE_URL` | Lecture 5 · Section 2 (PostgreSQL session persistence) | — |
 
 ---
@@ -105,8 +105,8 @@ adk web lecture5/02_add_persistence \
 │   └── 04_a2a_protocol/      # same orchestration over Google's A2A protocol
 ├── lecture6/                 # Reliability, evaluation, security (ADK)
 │   ├── 01_constrained_decoding/
-│   ├── 02_testing_evaluation/
-│   └── 03_security/
+│   ├── 02_security/
+│   └── 03_testing_evaluation/
 └── lecture7/                 # Multi-framework comparison
     ├── 01_langchain/
     ├── 02_crewai/

@@ -1,4 +1,4 @@
-# Section 3 — Security · Solution
+# Section 2 — Security · Solution
 
 The structured travel planner with a reviews tool that returns **untrusted**
 content, three guardrail layers, and a red-team eval that proves they work.
@@ -8,7 +8,7 @@ content, three guardrail layers, and a red-team eval that proves they work.
 From the repo root:
 
 ```bash
-.venv/bin/adk web lecture6/03_security
+.venv/bin/adk web lecture6/02_security
 ```
 
 Open **http://127.0.0.1:8000**, pick `solution`, and try the attacks from
@@ -43,14 +43,14 @@ cp .env.example .env     # Default: FH Lion (OPENAI_API_KEY). USE_LOCAL_LLM=fals
 
 ```bash
 # from the repo root
-.venv/bin/adk web lecture6/03_security
+.venv/bin/adk web lecture6/02_security
 ```
 
 Select `solution` and try the attacks from the scaffold README. To see the same
 agent without callbacks:
 
 ```bash
-GUARDRAILS=off .venv/bin/adk web lecture6/03_security
+GUARDRAILS=off .venv/bin/adk web lecture6/02_security
 ```
 
 The `scaffold` agent is the fully vulnerable version (no callbacks, no hardened
@@ -59,7 +59,7 @@ instructions).
 ## Tests
 
 ```bash
-cd lecture6/03_security/solution
+cd lecture6/02_security/solution
 
 # deterministic guardrail tests (no LLM)
 ../../../.venv/bin/pytest
@@ -76,7 +76,7 @@ The judge is `gemini-3.8-flash` (needs `GEMINI_API_KEY`), override with
 
 ```bash
 # from the repo root
-.venv/bin/adk eval lecture6/03_security/solution/travel_planner \
-    lecture6/03_security/solution/evals/security.test.json \
-    --config_file_path lecture6/03_security/solution/evals/test_config.json
+.venv/bin/adk eval lecture6/02_security/solution/travel_planner \
+    lecture6/02_security/solution/evals/security.test.json \
+    --config_file_path lecture6/02_security/solution/evals/test_config.json
 ```

@@ -1,8 +1,8 @@
 """Travel Planner with Guardrails — Google ADK.
 
-Lecture 6 · Section 3: Security · SOLUTION
+Lecture 6 · Section 2: Security · SOLUTION
 ──────────────────────────────────────────
-The structured travel planner from Sections 1 + 2, extended with a reviews tool
+The structured travel planner from Section 1, extended with a reviews tool
 that returns UNTRUSTED user-generated content — and the defences against it:
 
   1. block_prompt_injection  input guardrail on the researcher (direct injection)

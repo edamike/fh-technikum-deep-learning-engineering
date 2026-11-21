@@ -1,8 +1,8 @@
 """Travel Planner — VULNERABLE version.
 
-Lecture 6 · Section 3: Security · SCAFFOLD
+Lecture 6 · Section 2: Security · SCAFFOLD
 ──────────────────────────────────────────
-The structured travel planner from Sections 1 + 2, extended with a reviews tool
+The structured travel planner from Section 1, extended with a reviews tool
 that returns UNTRUSTED user-generated content (tools/reviews_tool.py).
 This version has no defences. Your job:
 

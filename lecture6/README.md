@@ -7,8 +7,8 @@ Builds on the multi-agent system from Lecture 5 · Section 3.
 | Section | Concept |
 |---------|---------|
 | `01_constrained_decoding` | Force the final answer into a Pydantic schema (`output_schema`) |
-| `02_testing_evaluation` | Deterministic tests, tool-trajectory evals, LLM-as-a-judge |
-| `03_security` | Prompt injection attacks, guardrail callbacks, red-team evals |
+| `02_security` | Prompt injection attacks, guardrail callbacks, red-team evals |
+| `03_testing_evaluation` | Deterministic tests, tool-trajectory evals, LLM-as-a-judge |
 
 Each section has:
 - **`scaffold/`** — starter code with `# TODO` markers, domain-agnostic
@@ -30,12 +30,12 @@ cp .env.example .env     # OPENAI_API_KEY (FH Lion default); set USE_LOCAL_LLM=f
 # Section 1 — structured output in the web UI
 .venv/bin/adk web lecture6/01_constrained_decoding
 
-# Section 2 — deterministic tests (no LLM)
-cd lecture6/02_testing_evaluation/solution && ../../../.venv/bin/pytest
+# Section 2 — attack the agent in the browser (scaffold = vulnerable, solution = guarded)
+.venv/bin/adk web lecture6/02_security
 
-# Section 2 — LLM evaluation (judge needs GEMINI_API_KEY)
+# Section 3 — deterministic tests (no LLM)
+cd lecture6/03_testing_evaluation/solution && ../../../.venv/bin/pytest
+
+# Section 3 — LLM evaluation (judge needs GEMINI_API_KEY)
 RUN_LLM_EVALS=1 ../../../.venv/bin/pytest -m llm -s
-
-# Section 3 — attack the agent in the browser (scaffold = vulnerable, solution = guarded)
-cd ../../.. && .venv/bin/adk web lecture6/03_security
 ```

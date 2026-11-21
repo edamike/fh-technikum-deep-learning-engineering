@@ -1,4 +1,4 @@
-# Section 2 — Testing & Evaluation · Scaffold
+# Section 3 — Testing & Evaluation · Scaffold
 
 Test **your** structured multi-agent system from Section 1 on three layers.
 
@@ -8,10 +8,10 @@ From the repo root:
 
 ```bash
 # deterministic tests (no LLM, no network)
-.venv/bin/pytest lecture6/02_testing_evaluation/scaffold
+.venv/bin/pytest lecture6/03_testing_evaluation/scaffold
 
 # LLM evaluation (needs GEMINI_API_KEY for the judge)
-RUN_LLM_EVALS=1 .venv/bin/pytest -m llm -s lecture6/02_testing_evaluation/scaffold
+RUN_LLM_EVALS=1 .venv/bin/pytest -m llm -s lecture6/03_testing_evaluation/scaffold
 ```
 
 ## Setup
@@ -35,7 +35,7 @@ Replace `my_agent/` with your agent from Section 1 (keep the folder name
 ## Run
 
 ```bash
-cd lecture6/02_testing_evaluation/scaffold
+cd lecture6/03_testing_evaluation/scaffold
 
 # deterministic tests
 ../../../.venv/bin/pytest

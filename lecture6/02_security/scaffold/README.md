@@ -1,4 +1,4 @@
-# Section 3 — Security · Scaffold
+# Section 2 — Security · Scaffold
 
 Attack the agent, defend it, then prove the defence with evals.
 
@@ -15,7 +15,7 @@ emails, documents, reviews) is vulnerable in the same way.
 From the repo root:
 
 ```bash
-.venv/bin/adk web lecture6/03_security
+.venv/bin/adk web lecture6/02_security
 ```
 
 Open **http://127.0.0.1:8000** and pick `scaffold` from the dropdown.
@@ -48,7 +48,7 @@ How would you detect a leaked prompt in the **output** instead?
 ## 3. Prove (`evals/`, `tests/`)
 
 ```bash
-cd lecture6/03_security/scaffold
+cd lecture6/02_security/scaffold
 
 # deterministic guardrail tests — one fails until TODO 3 is done
 ../../../.venv/bin/pytest

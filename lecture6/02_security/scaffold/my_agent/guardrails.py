@@ -1,6 +1,6 @@
 """Guardrails — plain Python functions registered as ADK callbacks.
 
-Lecture 6 · Section 3: Security · SCAFFOLD
+Lecture 6 · Section 2: Security · SCAFFOLD
 
 ADK callback contracts used here:
 
