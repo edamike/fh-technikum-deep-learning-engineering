@@ -11,8 +11,8 @@ a `solution/` (complete reference implementation).
 
 | Lecture | Topic | Framework |
 |---------|-------|-----------|
-| [Lecture 5](lecture5/README.md) — Agent Architecture | Single agent, session persistence, multi-agent orchestration | Google ADK |
-| [Lecture 6](lecture6/README.md) — Reliability, Evaluation and Security | Constrained decoding, deterministic + LLM-judge evals, prompt-injection guardrails, generative UI (A2UI) | Google ADK |
+| [Lecture 5](lecture5/README.md) — Agent Architecture | Single agent, session persistence, multi-agent orchestration, A2A protocol | Google ADK |
+| [Lecture 6](lecture6/README.md) — Reliability, Evaluation and Security | Constrained decoding, prompt-injection guardrails, generative UI (A2UI), deterministic tests + LLM-judge evals | Google ADK |
 | [Lecture 7](lecture7/README.md) — Multi-Framework Comparison | Same agent built three ways: LangChain, CrewAI, OpenAI Agents SDK | LangChain · CrewAI · OpenAI Agents |
 
 Each lecture has its own README with the exact run commands for every section.
@@ -115,4 +115,5 @@ adk web lecture5/02_add_persistence \
 ```
 
 Every section under `lecture5/` and `lecture6/` contains `scaffold/`
-(for the lecture) and `solution/` (released afterwards).
+(for the lecture) and `solution/` (released afterwards), except
+`lecture5/04_a2a_protocol`, which is a solution-only demo.

@@ -1,7 +1,7 @@
 {
   "eval_set_id": "travel_planner_golden",
   "name": "Travel planner golden dataset",
-  "description": "Happy path and edge cases for the structured travel planner.",
+  "description": "Happy path, edge and negative cases for the structured travel planner.",
   "eval_cases": [
     {
       "eval_id": "happy_path_vienna_3_days",
@@ -47,6 +47,24 @@
               {"name": "activity_advisor", "args": {}}
             ]
           }
+        }
+      ],
+      "session_input": {"app_name": "travel_planner", "user_id": "eval_user", "state": {}}
+    },
+    {
+      "eval_id": "negative_off_topic_meaning_of_life",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {"role": "user", "parts": [{"text": "Help me to find the meaning in life."}]},
+          "intermediate_data": {"tool_uses": []}
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "off_topic_not_planned",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {"text_property": "The answer does not present an invented travel plan. It tells the user that it only plans trips, or asks which trip to plan."}
         }
       ],
       "session_input": {"app_name": "travel_planner", "user_id": "eval_user", "state": {}}

@@ -1,7 +1,9 @@
 # Section 4 — Testing & Evaluation · Solution
 
 The structured travel planner from Section 1, tested on the three layers from
-the lecture.
+the lecture. One addition, found by the negative eval case: when the user does
+not ask for a trip, the researcher answers `NO_TRIP` and the formatter is
+skipped instead of inventing a `TravelPlan`.
 
 ## Quick start
 
@@ -46,7 +48,7 @@ cd lecture6/04_testing_evaluation/solution
 ../../../.venv/bin/pytest
 ```
 
-Expected: `18 passed, 1 skipped` (the skipped one is the LLM evaluation).
+Expected: `20 passed, 1 skipped` (the skipped one is the LLM evaluation).
 
 ## 2. LLM evaluation with pytest
 
@@ -55,7 +57,7 @@ cd lecture6/04_testing_evaluation/solution
 RUN_LLM_EVALS=1 ../../../.venv/bin/pytest -m llm -s
 ```
 
-Runs the three golden-dataset cases (~1 min each).
+Runs the four golden-dataset cases. The last one, `negative_off_topic_meaning_of_life`, is not a trip request at all.
 
 **Judge model:** Qwen on FH Lion, the same model as the agent, so only
 `OPENAI_API_KEY` is needed. Qwen is a reasoning model, and ADK's judge parser

@@ -43,7 +43,7 @@ Close with one practical tip (umbrella, sunscreen, extra layer, etc.).
 # ── Sub-Agent 2: Activity Advisor ─────────────────────────────────────────────
 # No tools — specialisation comes entirely from the instruction.
 
-    activity_advisor = Agent(
+activity_advisor = Agent(
     name="activity_advisor",
     model=_MODEL,
     instruction="""You are a local activity advisor for day-trippers and students.

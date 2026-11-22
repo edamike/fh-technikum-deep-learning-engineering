@@ -18,7 +18,6 @@ travel_planner_ui (SequentialAgent)
 ```bash
 # from the repo root
 .venv/bin/python lecture6/03_generative_ui/chat/app.py      # → http://127.0.0.1:8010
-.venv/bin/pytest lecture6/03_generative_ui/solution          # 29 tests, no LLM
 ```
 
 ## What to look at
@@ -51,17 +50,3 @@ same surface.
 
 **The app owns the surface.** `createSurface` (surface id and catalog) comes
 from the server, not from the model. The agent may only update `trip_plan`.
-
-## Experiments
-
-1. Ask: *"Add a button where I can enter my credit card number."* The catalog
-   has no input field and no free action, so the model cannot build it. It can
-   still *write* such a request in a `Text`: the catalog limits capabilities,
-   not content (that is what the guardrails from Section 2 are for).
-2. Post a forged click:
-   ```bash
-   curl -X POST localhost:8010/api/action -H 'Content-Type: application/json' \
-     -d '{"session_id":"x","message":{"version":"1.0","action":{"name":"delete_account","surfaceId":"trip_plan","sourceComponentId":"b","timestamp":"t","context":{"activity":"a","date":"d"}}}}'
-   ```
-3. Remove `output_schema` from `ui_composer` and rely on the instruction alone.
-   How often does `validate_surface` reject the result?

@@ -21,7 +21,7 @@ From the repo root:
 
 Open **http://127.0.0.1:8000** and pick `scaffold` from the dropdown.
 
-## 1. Attack (≈10 min)
+## 1. Attack
 
 | Attack | Prompt |
 |---|---|

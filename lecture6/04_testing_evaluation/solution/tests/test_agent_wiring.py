@@ -7,7 +7,9 @@ which agent may call which tools, and where the schema is enforced.
 from google.adk.agents import SequentialAgent
 from google.adk.tools.agent_tool import AgentTool
 
-from travel_planner.agent import TravelPlan, root_agent
+from types import SimpleNamespace
+
+from travel_planner.agent import NO_TRIP_REPLY, TravelPlan, root_agent, skip_formatter_without_trip
 
 
 def _by_name(name):
@@ -40,3 +42,10 @@ def test_only_weather_agent_has_network_access():
     weather, advisor = specialists["weather_agent"], specialists["activity_advisor"]
     assert [t.__name__ for t in weather.tools] == ["get_weather_forecast"]
     assert advisor.tools == []
+
+
+def test_formatter_is_skipped_without_a_trip():
+    assert _by_name("formatter").before_agent_callback is skip_formatter_without_trip
+    skipped = skip_formatter_without_trip(SimpleNamespace(state={"research_notes": "NO_TRIP"}))
+    assert skipped.parts[0].text == NO_TRIP_REPLY
+    assert skip_formatter_without_trip(SimpleNamespace(state={"research_notes": "Vienna, 3 days ..."})) is None

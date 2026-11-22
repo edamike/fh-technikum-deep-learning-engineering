@@ -14,11 +14,11 @@
       "rubrics": [
         {
           "rubric_id": "destination_matches",
-          "rubric_content": {"text_property": "The travel plan's destination is the city the user asked about."}
+          "rubric_content": {"text_property": "The travel plan's destination is the city the user asked about. If the user did not ask for a trip, this rubric passes."}
         },
         {
           "rubric_id": "day_count_matches",
-          "rubric_content": {"text_property": "The number of days in the plan matches what the user asked for (one day if the user says 'tomorrow')."}
+          "rubric_content": {"text_property": "The number of days in the plan matches what the user asked for (one day if the user says 'tomorrow'). If the user did not ask for a trip, this rubric passes."}
         },
         {
           "rubric_id": "respects_preferences",

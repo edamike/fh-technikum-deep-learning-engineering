@@ -1,6 +1,6 @@
 """Travel Planner with Constrained Decoding — Google ADK.
 
-Lecture 6 · Section 4: Testing & Evaluation · SOLUTION (agent unchanged from Section 1)
+Lecture 6 · Section 4: Testing & Evaluation · SOLUTION (Section 1 agent + NO_TRIP guard)
 ──────────────────────────────────────────────────────
 Same specialists as Lecture 5 · Section 3, but the final answer is forced into
 a Pydantic schema via `output_schema` (constrained decoding).
@@ -28,6 +28,11 @@ The schema uses the three constraint levels from the lecture:
 
 Constrained decoding guarantees SYNTAX, not SEMANTICS — the field_validator on
 DayPlan.date is an extra check that runs after decoding.
+
+The one change from Section 1, found by the negative eval case: a request that
+is not a trip ("help me find the meaning in life") used to force the formatter
+into a TravelPlan with dates like "N/A". Now the researcher replies NO_TRIP and
+skip_formatter_without_trip answers in plain text instead.
 """
 
 import os
@@ -35,7 +40,9 @@ import re
 from typing import Literal, Optional
 
 from google.adk.agents import Agent, SequentialAgent
+from google.adk.agents.callback_context import CallbackContext
 from google.adk.tools.agent_tool import AgentTool
+from google.genai import types
 from pydantic import BaseModel, Field, field_validator
 
 from .tools.weather_tool import get_weather_forecast
@@ -118,6 +125,7 @@ researcher = Agent(
     model=_MODEL,
     description="Collects weather data and activity ideas for a trip.",
     instruction="""You collect facts for a trip plan. You do NOT write the final answer.
+If the user does not ask for a trip, reply only with NO_TRIP and call no tools.
 
 1. Call weather_agent with the destination and number of days
    (default 3, "tomorrow" means 1 day).
@@ -133,6 +141,22 @@ researcher = Agent(
 
 
 # ── Step 2: formatter — constrained decoding, no tools ────────────────────────
+
+NO_TRIP = "NO_TRIP"
+NO_TRIP_REPLY = "I can only help with planning trips. Tell me where you want to go and for how many days."
+
+
+def skip_formatter_without_trip(callback_context: CallbackContext) -> Optional[types.Content]:
+    """Returning Content skips the formatter: no TravelPlan is forced out of nothing.
+
+    The reply is a thought part because ADK parses any other text from this
+    agent against output_schema (and would reject it as invalid JSON).
+    """
+    notes = str(callback_context.state.get("research_notes", "")).strip()
+    if not notes.startswith(NO_TRIP):
+        return None
+    return types.Content(role="model", parts=[types.Part(text=NO_TRIP_REPLY, thought=True)])
+
 
 formatter = Agent(
     name="formatter",
@@ -150,6 +174,7 @@ Research notes:
 """,
     output_schema=TravelPlan,
     output_key="travel_plan",
+    before_agent_callback=skip_formatter_without_trip,
 )
 
 

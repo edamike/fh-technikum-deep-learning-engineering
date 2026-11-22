@@ -31,9 +31,7 @@ From the repo root:
 .venv/bin/pytest lecture6/03_generative_ui/solution
 ```
 
-Try *"Plan a 2 day trip to Graz."*, then click **Book** on an activity. The
-first answer takes about a minute (weather lookup, activity ideas, then the UI);
-a click takes about 20 seconds.
+Try *"Plan a 2 day trip to Graz."*, then click **Book** on an activity.
 
 ## Folders
 
@@ -45,15 +43,3 @@ a click takes about 20 seconds.
 
 Unlike the other sections, the scaffold is not domain-agnostic: the chat client's
 buttons send an activity and a date, so it stays a travel planner.
-
-## How it connects to the lecture
-
-| Lecture concept | Where |
-|---|---|
-| Constrained decoding into a schema | `output_schema=UpdateComponentsMessage` on `ui_composer` |
-| Prefix trie / fixed values | `Literal["Text"]`, action names, `surfaceId`, `version` |
-| Context-free grammar | list of a 6-way component union, nested `Action` |
-| Syntax ≠ semantics | `validate_surface`: root, missing ids, two parents, cycles, button labels |
-| "Too many states" | length limits moved from the schema into `validate_surface` |
-| Trust boundary / excessive agency | the catalog has no HTML, links or input fields; actions are allowlisted |
-| Untrusted input | `/api/action` validates every click; `index.html` never uses `innerHTML` for model text |
