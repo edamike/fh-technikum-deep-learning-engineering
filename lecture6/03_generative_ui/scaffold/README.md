@@ -1,4 +1,4 @@
-# Section 4 — Generative UI · Scaffold
+# Section 3 — Generative UI · Scaffold
 
 Make the travel planner answer with an A2UI user interface. The researcher,
 the chat client and most of the catalog are given; four TODOs are left.
@@ -16,13 +16,13 @@ the chat client and most of the catalog are given; four TODOs are left.
 
 ```bash
 # from the repo root — all tests pass when you are done (no LLM needed)
-.venv/bin/pytest lecture6/04_generative_ui/scaffold
+.venv/bin/pytest lecture6/03_generative_ui/scaffold
 ```
 
 ## Run
 
 ```bash
-.venv/bin/python lecture6/04_generative_ui/chat/app.py scaffold   # → http://127.0.0.1:8010
+.venv/bin/python lecture6/03_generative_ui/chat/app.py scaffold   # → http://127.0.0.1:8010
 ```
 
 Ask for a trip, then click **Book**. If the UI is rejected, the chat shows the

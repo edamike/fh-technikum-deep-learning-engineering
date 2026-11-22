@@ -1,6 +1,6 @@
 """Travel Planner with Constrained Decoding — Google ADK.
 
-Lecture 6 · Section 3: Testing & Evaluation · SOLUTION (agent unchanged from Section 1)
+Lecture 6 · Section 4: Testing & Evaluation · SCAFFOLD — replace with YOUR agent from Section 1
 ──────────────────────────────────────────────────────
 Same specialists as Lecture 5 · Section 3, but the final answer is forced into
 a Pydantic schema via `output_schema` (constrained decoding).

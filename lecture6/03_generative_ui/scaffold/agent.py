@@ -1,6 +1,6 @@
 """Travel Planner with Generative UI (A2UI) — Google ADK.
 
-Lecture 6 · Section 4: Generative UI · SOLUTION
+Lecture 6 · Section 3: Generative UI · SCAFFOLD
 ───────────────────────────────────────────────
 Same researcher as Section 1, but the final answer is not a TravelPlan — it is
 an A2UI message: a user interface the chat client renders with native widgets.
@@ -17,8 +17,10 @@ The loop back from the UI (button click → agent):
                    state["bookings"] and skips the LLM call (no new research)
     ui_composer    redraws the surface with "✓ Booked" for that activity
 
-Try it in the chat client:   .venv/bin/python lecture6/04_generative_ui/chat/app.py
-Or inspect the JSON in:      .venv/bin/adk web lecture6/04_generative_ui
+TODOs: 1 + 2 in a2ui.py, 3 + 4 below. Check your work with
+    .venv/bin/pytest lecture6/03_generative_ui/scaffold
+Then chat with it:
+    .venv/bin/python lecture6/03_generative_ui/chat/app.py scaffold
 """
 
 import os
@@ -72,14 +74,13 @@ Prefer indoor options on rainy or stormy days. Give a rough cost in EUR for each
 
 def apply_action(state, action) -> None:
     """Update the bookings in session state for one validated ActionMessage."""
-    bookings = [b for b in state.get("bookings", [])]
-    entry = {"activity": action.action.context.activity, "date": action.action.context.date}
-    if action.action.name == "book_activity" and entry not in bookings:
-        bookings.append(entry)
-    if action.action.name == "cancel_booking" and entry in bookings:
-        bookings.remove(entry)
-    state["bookings"] = bookings
-    state["bookings_text"] = "\n".join(f"- {b['activity']} on {b['date']}" for b in bookings) or "none"
+    # ── TODO 3 ────────────────────────────────────────────────────────────────
+    # state["bookings"] is a list of {"activity": ..., "date": ...} dicts (start with []).
+    #   book_activity   → add the entry from action.action.context (no duplicates)
+    #   cancel_booking  → remove it
+    # Then write state["bookings_text"]: one line "- <activity> on <date>" per
+    # booking, or "none" if the list is empty. The ui_composer reads it.
+    raise NotImplementedError("TODO 3: apply_action")
 
 
 def handle_ui_action(callback_context: CallbackContext, llm_request: LlmRequest) -> Optional[LlmResponse]:
@@ -170,17 +171,10 @@ RULES (the client rejects the UI otherwise):
   except root has exactly one parent.
 
 LAYOUT:
-- root Column: title, summary, then one Card per day.
-- title: Text "**<destination> · <number of days> days**", variant body.
-- summary: Text, variant caption, one sentence of practical advice.
-- Per day: Card (child = dayN_col). dayN_col is a Column with
-  dayN_head ("**<YYYY-MM-DD>** · <condition> · <min>–<max> °C"),
-  dayN_div (Divider), then one Row per activity.
-- Per activity: Row with a Text "<name> · <category> · ~<cost> €" and a Button.
-  Not booked: label "Book", variant "primary", action "book_activity".
-  Booked (listed under Bookings): label "✓ Booked · Cancel", variant
-  "borderless", action "cancel_booking".
-  The action context holds the activity name and the date of that day.
+TODO 4a — describe the layout you want, e.g.: a root Column with a title and
+one Card per day; per activity a Row with a Text and a "Book" button
+(action "book_activity", context = activity name + date). Booked activities
+(see Bookings) get a "cancel_booking" button instead.
 
 Use only facts from the research notes. If there is no trip yet, show a root
 Column with one Text asking the user for a destination.
@@ -191,8 +185,8 @@ Research notes:
 Bookings:
 {bookings_text?}
 """,
-    output_schema=UpdateComponentsMessage,
-    output_key="ui_message",
+    # TODO 4b: output_schema=UpdateComponentsMessage → constrained decoding into the catalog
+    # TODO 4c: output_key="ui_message"             → the chat client reads this state key
     after_agent_callback=check_surface,
 )
 

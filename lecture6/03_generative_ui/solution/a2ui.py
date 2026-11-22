@@ -1,6 +1,6 @@
 """A2UI component catalog, message schemas and validator.
 
-Lecture 6 · Section 4: Generative UI · SCAFFOLD
+Lecture 6 · Section 3: Generative UI · SOLUTION
 ───────────────────────────────────────────────
 A2UI (Agent-to-User Interface, https://a2ui.org) lets an agent describe a user
 interface as JSON. The client renders it with its own native widgets, so the
@@ -93,20 +93,10 @@ class Row(_Strict):
     children: list[str] = Field(description="Child ids, left to right")
 
 
-# ── TODO 1: Card and Button ───────────────────────────────────────────────────
-# Follow the pattern of Text / Column above (A2UI v1.0 basic catalog names):
-#
-#   Card    child: str      id of exactly ONE child (usually a Column) — not "children"
-#   Button  child: str      id of a Text component used as the label
-#           variant         Literal["default", "primary", "borderless"]
-#           action: Action  (defined above: {"event": {"name": ..., "context": {...}}})
-#
-# Give every field a description= — the model reads them like tool docstrings.
-
 class Card(_Strict):
     id: str
     component: Literal["Card"]
-    # TODO: child
+    child: str = Field(description="Id of exactly one child, usually a Column")
 
 
 class Divider(_Strict):
@@ -117,7 +107,9 @@ class Divider(_Strict):
 class Button(_Strict):
     id: str
     component: Literal["Button"]
-    # TODO: child, variant, action
+    child: str = Field(description="Id of a Text component used as the label")
+    variant: Literal["default", "primary", "borderless"]
+    action: Action
 
 
 # A plain Union becomes "anyOf" in the JSON schema; the Literal "component"
@@ -198,20 +190,20 @@ def validate_surface(message: UpdateComponentsMessage) -> list[str]:
             errors.append(f"duplicate id {c.id!r}")
         by_id[c.id] = c
 
-    # ── TODO 2: the checks the JSON schema cannot express ─────────────────────
-    # Append exactly these messages (the tests look for them):
-    #   a) no component has id "root"     → "no component with id 'root'"
-    #   b) a child id does not exist      → f"{c.id!r} refers to missing component {child!r}"
-    #   c) a Button's child is not a Text → f"button {c.id!r} needs a Text label, got {c.child!r}"
-    # Hint: by_id maps every id to its component; _child_ids(c) lists the ids c refers to.
+    if "root" not in by_id:
+        errors.append("no component with id 'root'")
 
     parents: dict[str, str] = {}
     for c in components:
         for child in _child_ids(c):
-            if child in parents:
+            if child not in by_id:
+                errors.append(f"{c.id!r} refers to missing component {child!r}")
+            elif child in parents:
                 errors.append(f"{child!r} has two parents: {parents[child]!r} and {c.id!r}")
             else:
                 parents[child] = c.id
+        if isinstance(c, Button) and not isinstance(by_id.get(c.child), Text):
+            errors.append(f"button {c.id!r} needs a Text label, got {c.child!r}")
 
     if "root" in parents:
         errors.append("'root' must not be the child of another component")

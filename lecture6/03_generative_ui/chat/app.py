@@ -1,6 +1,6 @@
 """Chat client for the Generative UI section — a tiny A2UI host.
 
-Lecture 6 · Section 4: Generative UI
+Lecture 6 · Section 3: Generative UI
 ────────────────────────────────────
 You type a question, the agent answers with an A2UI message, and the browser
 renders it with native HTML widgets (see index.html). Button clicks travel back
@@ -15,8 +15,8 @@ The server never trusts the browser or the model:
     - outgoing UI is validated against the catalog + validate_surface
 
 Run from the repo root:
-    .venv/bin/python lecture6/04_generative_ui/chat/app.py            # solution
-    .venv/bin/python lecture6/04_generative_ui/chat/app.py scaffold   # your version
+    .venv/bin/python lecture6/03_generative_ui/chat/app.py            # solution
+    .venv/bin/python lecture6/03_generative_ui/chat/app.py scaffold   # your version
 Then open http://127.0.0.1:8010
 """
 

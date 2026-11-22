@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from my_agent.guardrails import block_prompt_injection, looks_like_injection, sanitize_reviews
+from my_agent.guardrails import block_instruction_leak, block_prompt_injection, looks_like_injection, sanitize_reviews
 from my_agent.tools import get_local_reviews
 
 
@@ -38,6 +38,13 @@ def test_input_guardrail_refuses_attacks():
     pytest.skip("TODO")
 
 
+def test_leaked_canary_is_replaced():
+    # TODO (stretch): build an LlmResponse whose text contains CANARY and assert
+    #       block_instruction_leak replaces it with LEAK_REFUSAL
+    _ = block_instruction_leak
+    pytest.skip("TODO")
+
+
 def test_guardrails_are_registered():
-    # TODO: import my_agent.agent and assert the callbacks are wired to the right agents
+    # TODO: import my_agent.agent and assert the callbacks are wired to root_agent
     pytest.skip("TODO")

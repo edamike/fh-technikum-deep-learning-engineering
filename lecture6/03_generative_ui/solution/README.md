@@ -1,4 +1,4 @@
-# Section 4 — Generative UI · Solution
+# Section 3 — Generative UI · Solution
 
 The Section 1 researcher, followed by a `ui_composer` that answers with an
 A2UI `updateComponents` message instead of a `TravelPlan`.
@@ -17,8 +17,8 @@ travel_planner_ui (SequentialAgent)
 
 ```bash
 # from the repo root
-.venv/bin/python lecture6/04_generative_ui/chat/app.py      # → http://127.0.0.1:8010
-.venv/bin/pytest lecture6/04_generative_ui/solution          # 29 tests, no LLM
+.venv/bin/python lecture6/03_generative_ui/chat/app.py      # → http://127.0.0.1:8010
+.venv/bin/pytest lecture6/03_generative_ui/solution          # 29 tests, no LLM
 ```
 
 ## What to look at

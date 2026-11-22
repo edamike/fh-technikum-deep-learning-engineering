@@ -16,6 +16,8 @@ from google.adk.evaluation.agent_evaluator import AgentEvaluator
 from google.adk.evaluation.eval_config import EvalConfig
 from google.adk.evaluation.eval_set import EvalSet
 
+import qwen_judge  # noqa: F401  registers "QwenJudge:…" for test_config.json
+
 EVAL_DIR = Path(__file__).resolve().parents[1] / "evals"
 
 

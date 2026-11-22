@@ -1,4 +1,4 @@
-# Section 3 — Testing & Evaluation · Solution
+# Section 4 — Testing & Evaluation · Solution
 
 The structured travel planner from Section 1, tested on the three layers from
 the lecture.
@@ -9,13 +9,13 @@ From the repo root:
 
 ```bash
 # deterministic tests (no LLM, no network)
-.venv/bin/pytest lecture6/03_testing_evaluation/solution
+.venv/bin/pytest lecture6/04_testing_evaluation/solution
 
-# LLM evaluation (needs GEMINI_API_KEY for the judge)
-RUN_LLM_EVALS=1 .venv/bin/pytest -m llm -s lecture6/03_testing_evaluation/solution
+# LLM evaluation (agent and judge both run on FH Lion)
+RUN_LLM_EVALS=1 .venv/bin/pytest -m llm -s lecture6/04_testing_evaluation/solution
 
 # or chat with the same agent in the browser
-.venv/bin/adk web lecture6/03_testing_evaluation/solution
+.venv/bin/adk web lecture6/04_testing_evaluation/solution
 ```
 
 
@@ -42,7 +42,7 @@ cp .env.example .env
 ## 1. Deterministic tests (fast, free, no API key needed)
 
 ```bash
-cd lecture6/03_testing_evaluation/solution
+cd lecture6/04_testing_evaluation/solution
 ../../../.venv/bin/pytest
 ```
 
@@ -51,34 +51,44 @@ Expected: `18 passed, 1 skipped` (the skipped one is the LLM evaluation).
 ## 2. LLM evaluation with pytest
 
 ```bash
-cd lecture6/03_testing_evaluation/solution
+cd lecture6/04_testing_evaluation/solution
 RUN_LLM_EVALS=1 ../../../.venv/bin/pytest -m llm -s
 ```
 
 Runs the three golden-dataset cases (~1 min each).
 
-**Judge model:** `gemini-3.8-flash` by default, so `GEMINI_API_KEY` must be set
-even though the agent itself runs on FH Lion. Qwen on Lion writes its
-reasoning into the answer text, which breaks ADK's judge-output parser.
-A different, stronger model as judge is better practice anyway.
-Override with `JUDGE_MODEL=<model>`.
+**Judge model:** Qwen on FH Lion, the same model as the agent, so only
+`OPENAI_API_KEY` is needed. Qwen is a reasoning model, and ADK's judge parser
+breaks when the reasoning lands in the answer text. `tests/qwen_judge.py`
+therefore turns thinking off and strips any reasoning that comes back anyway.
+`test_config.json` selects it with ADK's class-prefix syntax:
+`"judge_model": "QwenJudge:openai/Qwen/Qwen3.6-35B-A3B"`.
+Override with `JUDGE_MODEL=<model>`, e.g. `JUDGE_MODEL=gemini-3.8-flash`.
+
+Discussion point: a judge that is the same model as the agent tends to grade
+its own mistakes too kindly. A different, stronger judge is better practice
+when you have one.
 
 ## 3. LLM evaluation with the ADK CLI
 
 ```bash
 # from the repo root
-.venv/bin/adk eval lecture6/03_testing_evaluation/solution/travel_planner \
-    lecture6/03_testing_evaluation/solution/evals/travel_planner.test.json \
-    --config_file_path lecture6/03_testing_evaluation/solution/evals/test_config.json
+.venv/bin/adk eval lecture6/04_testing_evaluation/solution/travel_planner \
+    lecture6/04_testing_evaluation/solution/evals/travel_planner.test.json \
+    --config_file_path lecture6/04_testing_evaluation/solution/evals/test_config.json
 ```
 
 Run a single case by appending `:<eval_id>` to the eval set path, e.g.
 `travel_planner.test.json:happy_path_vienna_3_days`.
 
+The CLI does not import `tests/qwen_judge.py`, so it cannot resolve
+`QwenJudge:…`. Use the pytest route above, or point `--config_file_path` at a
+config whose judge is a plain model name.
+
 ## 4. Inspect in the web UI
 
 ```bash
-.venv/bin/adk web lecture6/03_testing_evaluation/solution
+.venv/bin/adk web lecture6/04_testing_evaluation/solution
 ```
 
 Select `travel_planner` to chat with the same agent the tests cover.

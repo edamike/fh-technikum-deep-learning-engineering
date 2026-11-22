@@ -12,7 +12,7 @@ a `solution/` (complete reference implementation).
 | Lecture | Topic | Framework |
 |---------|-------|-----------|
 | [Lecture 5](lecture5/README.md) — Agent Architecture | Single agent, session persistence, multi-agent orchestration | Google ADK |
-| [Lecture 6](lecture6/README.md) — Reliability, Evaluation and Security | Constrained decoding, deterministic + LLM-judge evals, prompt-injection guardrails | Google ADK |
+| [Lecture 6](lecture6/README.md) — Reliability, Evaluation and Security | Constrained decoding, deterministic + LLM-judge evals, prompt-injection guardrails, generative UI (A2UI) | Google ADK |
 | [Lecture 7](lecture7/README.md) — Multi-Framework Comparison | Same agent built three ways: LangChain, CrewAI, OpenAI Agents SDK | LangChain · CrewAI · OpenAI Agents |
 
 Each lecture has its own README with the exact run commands for every section.
@@ -57,7 +57,7 @@ the course. Set `USE_LOCAL_LLM=false` to switch to Google Gemini instead.
 | `OPENAI_API_KEY` | **Default** — FH Lion (Lectures 5, 6, 7 LangChain + CrewAI); or OpenAI itself for Lecture 7 OpenAI Agents SDK | FH Technikum Wien, or OpenAI dashboard |
 | `OPENAI_BASE_URL` | FH Lion endpoint URL (preset in `.env.example`) | — |
 | `USE_LOCAL_LLM` | `true` (default) → FH Lion; `false` → Gemini (Lectures 5 & 6) | — |
-| `GEMINI_API_KEY` | Only needed when `USE_LOCAL_LLM=false`, or for the LLM-judges in Lecture 6 · Sections 2 + 3 | https://aistudio.google.com/app/api-keys |
+| `GEMINI_API_KEY` | Only needed when `USE_LOCAL_LLM=false` | https://aistudio.google.com/app/api-keys |
 | `DATABASE_URL` | Lecture 5 · Section 2 (PostgreSQL session persistence) | — |
 
 ---
@@ -106,7 +106,8 @@ adk web lecture5/02_add_persistence \
 ├── lecture6/                 # Reliability, evaluation, security (ADK)
 │   ├── 01_constrained_decoding/
 │   ├── 02_security/
-│   └── 03_testing_evaluation/
+│   ├── 03_generative_ui/
+│   └── 04_testing_evaluation/
 └── lecture7/                 # Multi-framework comparison
     ├── 01_langchain/
     ├── 02_crewai/
