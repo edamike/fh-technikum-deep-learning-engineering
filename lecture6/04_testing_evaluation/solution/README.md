@@ -74,18 +74,19 @@ when you have one.
 ## 3. LLM evaluation with the ADK CLI
 
 ```bash
-# from the repo root
-.venv/bin/adk eval lecture6/04_testing_evaluation/solution/travel_planner \
-    lecture6/04_testing_evaluation/solution/evals/travel_planner.test.json \
-    --config_file_path lecture6/04_testing_evaluation/solution/evals/test_config.json
+# from the repo root: all cases, or only the cases you name
+.venv/bin/python lecture6/04_testing_evaluation/solution/run_adk_eval.py
+.venv/bin/python lecture6/04_testing_evaluation/solution/run_adk_eval.py negative_off_topic_meaning_of_life
 ```
 
-Run a single case by appending `:<eval_id>` to the eval set path, e.g.
-`travel_planner.test.json:happy_path_vienna_3_days`.
+`run_adk_eval.py` registers `QwenJudge` and then runs the normal `adk eval`
+with `evals/travel_planner.test.json` and `evals/test_config.json`. A plain
+`adk eval` call cannot resolve `QwenJudge:…`, because it never imports
+`tests/qwen_judge.py`.
 
-The CLI does not import `tests/qwen_judge.py`, so it cannot resolve
-`QwenJudge:…`. Use the pytest route above, or point `--config_file_path` at a
-config whose judge is a plain model name.
+Unlike the pytest route, every run is saved to
+`travel_planner/.adk/eval_history/`, so it shows up in the **Eval** tab of the
+web UI (next section).
 
 ## 4. Inspect in the web UI
 
@@ -93,4 +94,5 @@ config whose judge is a plain model name.
 .venv/bin/adk web lecture6/04_testing_evaluation/solution
 ```
 
-Select `travel_planner` to chat with the same agent the tests cover.
+Select `travel_planner` to chat with the same agent the tests cover. The
+**Eval** tab lists every run saved by `run_adk_eval.py`, case by case.

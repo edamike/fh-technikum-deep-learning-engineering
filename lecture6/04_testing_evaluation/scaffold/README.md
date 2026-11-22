@@ -46,6 +46,15 @@ RUN_LLM_EVALS=1 ../../../.venv/bin/pytest -m llm -s
 
 `tests/test_eval.py` is complete — it runs every `*.test.json` in `evals/`.
 
+The same evaluation through the ADK CLI, saved for the **Eval** tab of
+`adk web lecture6/04_testing_evaluation/scaffold`:
+
+```bash
+# from the repo root: all cases, or only the cases you name
+.venv/bin/python lecture6/04_testing_evaluation/scaffold/run_adk_eval.py
+.venv/bin/python lecture6/04_testing_evaluation/scaffold/run_adk_eval.py <eval_id>
+```
+
 ## Tip
 
 Run the eval, read the failing rubric's rationale, fix the agent, and rerun.
