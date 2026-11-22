@@ -2,7 +2,11 @@
 
 The plain `adk eval` CLI cannot resolve "QwenJudge:…" from evals/test_config.json,
 because it never imports tests/qwen_judge.py. This script registers the judge
-and then hands over to the normal ADK CLI. Every run is saved to
+and then hands over to the normal ADK CLI.
+
+`adk web` only lists eval sets stored in the agent folder as
+<eval_set_id>.evalset.json, so the script first copies your eval set there
+(gitignored; edit the evals/ file, not the copy). Every run is saved to
 my_agent/.adk/eval_history/ and shows up in the Eval tab of
 `adk web lecture6/04_testing_evaluation/scaffold`.
 
@@ -14,6 +18,7 @@ Usage (works from any directory):
     .venv/bin/python lecture6/04_testing_evaluation/scaffold/run_adk_eval.py <eval_id> [<eval_id> ...]
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -26,12 +31,18 @@ from google.adk.cli import main  # noqa: E402
 AGENT = "my_agent"
 EVAL_SET = "my_agent.test.json"
 
-eval_set = str(HERE / "evals" / EVAL_SET)
+source = HERE / "evals" / EVAL_SET
+agent_dir = HERE / AGENT
+eval_set_id = json.loads(source.read_text())["eval_set_id"]
+copy = agent_dir / f"{eval_set_id}.evalset.json"
+copy.write_text(source.read_text())
+
+eval_set = str(copy)
 if len(sys.argv) > 1:
     eval_set += ":" + ",".join(sys.argv[1:])  # only these eval cases
 
 sys.argv = [
-    "adk", "eval", str(HERE / AGENT), eval_set,
+    "adk", "eval", str(agent_dir), eval_set,
     "--config_file_path", str(HERE / "evals" / "test_config.json"),
     "--print_detailed_results",
 ]
