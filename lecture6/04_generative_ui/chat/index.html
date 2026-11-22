@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2UI Travel Chat</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --text: #1d1f23; --muted: #6b6f76; --line: #e3e5e9;
+    --blue: #1f5fa8; --blue-soft: #e3ecf7; --red: #b3261e; --red-soft: #fce8e6; --green: #1e7a46;
+    --card: #f9fafb; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171b; --panel: #1d2026; --text: #e8eaed; --muted: #9aa0a8; --line: #2e323a;
+      --blue: #7fb0ec; --blue-soft: #22324a; --red: #f2a49d; --red-soft: #3a2422; --green: #7fd1a1;
+      --card: #23262d; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+           display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { max-width: 780px; margin: 0 auto; padding: 16px 16px 120px; }
+  .msg { margin: 14px 0; }
+  .user { display: flex; justify-content: flex-end; }
+  .user .bubble { background: var(--blue); color: #fff; border-radius: 14px 14px 4px 14px;
+                  padding: 8px 12px; max-width: 80%; white-space: pre-wrap; }
+  .chip { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+          border-radius: 999px; padding: 2px 9px; margin: 2px 4px 2px 0; background: var(--panel); }
+  .user .chip { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+  .agent .panel { background: var(--panel); border-radius: 4px 14px 14px 14px; padding: 14px;
+                  box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .agent.stale .panel { opacity: .5; }
+  .meta { margin-top: 6px; }
+  details { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  details pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+                overflow-x: auto; font-size: 12px; color: var(--text); max-height: 360px; }
+  .error { background: var(--red-soft); color: var(--red); border-radius: 10px; padding: 10px 12px; }
+  .error ul { margin: 6px 0 0 18px; padding: 0; }
+  .loading { color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { opacity: .25 } to { opacity: 1 } }
+
+  /* ── A2UI catalog: one CSS class per component ───────────────────────── */
+  .a2-column { display: flex; flex-direction: column; gap: 8px; }
+  .a2-row { display: flex; flex-direction: row; gap: 10px; align-items: center; justify-content: space-between; }
+  .a2-row > .a2-text { flex: 1; min-width: 0; }
+  .a2-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .a2-text { margin: 0; }
+  .a2-text.caption { color: var(--muted); font-size: 13px; }
+  .a2-divider { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
+  .a2-button { font: inherit; font-size: 13px; border-radius: 8px; padding: 5px 12px; cursor: pointer;
+               border: 1px solid var(--line); background: var(--panel); color: var(--text); white-space: nowrap; }
+  .a2-button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .a2-button.borderless { border-color: transparent; background: transparent; color: var(--green); }
+  .a2-button:disabled { cursor: default; opacity: .6; }
+  .a2-unknown { color: var(--red); font-size: 13px; border: 1px dashed var(--red); border-radius: 6px; padding: 4px 8px; }
+
+  form { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line);
+         padding: 12px 16px; }
+  form .inner { max-width: 780px; margin: 0 auto; display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+          background: var(--bg); color: var(--text); }
+  button.send { font: inherit; padding: 10px 16px; border-radius: 10px; border: 0; background: var(--blue);
+                color: #fff; cursor: pointer; }
+  button.send:disabled { opacity: .5; cursor: default; }
+  .hint { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Travel Planner</h1>
+  <span>The agent answers with A2UI components. Your browser renders them.</span>
+</header>
+
+<main id="log">
+  <p class="hint">Try: “Plan a 2 day trip to Graz.” or “Weekend in Innsbruck, I hate museums.”
+     The first answer takes about a minute (weather lookup, activity ideas, then the UI).</p>
+</main>
+
+<form id="form">
+  <div class="inner">
+    <input id="input" autocomplete="off" placeholder="Where do you want to go?" autofocus>
+    <button class="send" id="send">Send</button>
+  </div>
+</form>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let sessionId = null;
+let busy = false;
+const surfaces = {};          // surfaceId → { catalogId, panel }  (created by createSurface)
+const log = document.getElementById("log");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("send");
+
+// ── A2UI renderer ────────────────────────────────────────────────────────────
+// The renderer only knows the catalog below. Model text is never inserted as
+// HTML (no innerHTML) — it is always set via textContent, so a component cannot
+// inject script or markup, whatever the model writes.
+
+function renderText(el, text) {
+  // Supports **bold**, nothing else.
+  text.split(/(\*\*[^*]+\*\*)/g).forEach(part => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      const b = document.createElement("strong"); b.textContent = part.slice(2, -2); el.appendChild(b);
+    } else if (part) {
+      el.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+function renderSurface(surfaceId, components) {
+  const byId = Object.fromEntries(components.map(c => [c.id, c]));
+  const build = (id, depth = 0) => {
+    const c = byId[id];
+    if (!c || depth > 30) return unknown(`missing component ${id}`);
+    switch (c.component) {
+      case "Text": {
+        const p = document.createElement("p");
+        p.className = "a2-text " + (c.variant || "body");
+        renderText(p, c.text);
+        return p;
+      }
+      case "Column":
+      case "Row": {
+        const div = document.createElement("div");
+        div.className = c.component === "Column" ? "a2-column" : "a2-row";
+        c.children.forEach(child => div.appendChild(build(child, depth + 1)));
+        return div;
+      }
+      case "Card": {
+        const div = document.createElement("div");
+        div.className = "a2-card";
+        div.appendChild(build(c.child, depth + 1));
+        return div;
+      }
+      case "Divider": {
+        const hr = document.createElement("hr"); hr.className = "a2-divider"; return hr;
+      }
+      case "Button": {
+        const btn = document.createElement("button");
+        btn.className = "a2-button " + c.variant;
+        btn.textContent = byId[c.child]?.text?.replaceAll("**", "") ?? "?";
+        btn.onclick = () => sendAction(surfaceId, c);
+        return btn;
+      }
+      default:
+        return unknown(`unsupported component “${c.component}”`);
+    }
+  };
+  return build("root");
+}
+
+function unknown(reason) {
+  const span = document.createElement("span");
+  span.className = "a2-unknown"; span.textContent = reason; return span;
+}
+
+// ── Applying A2UI messages ───────────────────────────────────────────────────
+
+function applyMessages(messages, panel) {
+  for (const m of messages) {
+    if (m.createSurface) {
+      surfaces[m.createSurface.surfaceId] = { catalogId: m.createSurface.catalogId, panel };
+    } else if (m.updateComponents) {
+      const { surfaceId, components } = m.updateComponents;
+      surfaces[surfaceId] = { ...(surfaces[surfaceId] || {}), panel };
+      panel.replaceChildren(renderSurface(surfaceId, components));
+    }
+  }
+}
+
+// ── Chat plumbing ────────────────────────────────────────────────────────────
+
+function addUser(content) {
+  const div = document.createElement("div");
+  div.className = "msg user";
+  if (typeof content === "string") {
+    const b = document.createElement("div"); b.className = "bubble"; b.textContent = content; div.appendChild(b);
+  } else {
+    div.appendChild(content);
+  }
+  log.appendChild(div); scrollDown();
+}
+
+function addAgent() {
+  document.querySelectorAll(".msg.agent").forEach(el => {
+    el.classList.add("stale");
+    el.querySelectorAll("button").forEach(b => b.disabled = true);
+  });
+  const div = document.createElement("div");
+  div.className = "msg agent";
+  div.innerHTML = '<div class="panel"></div><div class="meta"></div>';
+  log.appendChild(div); scrollDown();
+  return div;
+}
+
+function setLoading(panel, text) {
+  panel.innerHTML = '<div class="loading"><span class="dot"></span><span></span></div>';
+  panel.querySelector(".loading span:last-child").textContent = text;
+}
+
+function showMeta(bubble, data) {
+  const meta = bubble.querySelector(".meta");
+  meta.replaceChildren();
+  (data.steps || []).forEach(s => {
+    const chip = document.createElement("span"); chip.className = "chip"; chip.textContent = s; meta.appendChild(chip);
+  });
+  const det = document.createElement("details");
+  const sum = document.createElement("summary");
+  sum.textContent = data.errors?.length ? "Rejected A2UI message (JSON)" : "A2UI messages (JSON)";
+  const pre = document.createElement("pre");
+  pre.textContent = JSON.stringify(data.errors?.length ? data.rejected_ui : data.messages, null, 2);
+  det.append(sum, pre);
+  meta.appendChild(det);
+}
+
+function showError(panel, title, errors) {
+  const box = document.createElement("div");
+  box.className = "error";
+  const strong = document.createElement("strong"); strong.textContent = title; box.appendChild(strong);
+  if (errors?.length) {
+    const ul = document.createElement("ul");
+    errors.forEach(e => { const li = document.createElement("li"); li.textContent = e; ul.appendChild(li); });
+    box.appendChild(ul);
+  }
+  panel.replaceChildren(box);
+}
+
+async function post(url, body) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                                 body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || res.statusText);
+  return data;
+}
+
+function setBusy(value) {
+  busy = value; sendBtn.disabled = value; input.disabled = value;
+  if (!value) input.focus();
+}
+
+async function sendChat(text) {
+  addUser(text);
+  const bubble = addAgent();
+  const panel = bubble.querySelector(".panel");
+  setLoading(panel, "Researching weather and activities, then composing the UI …");
+  setBusy(true);
+  try {
+    const data = await post("/api/chat", { session_id: sessionId, text });
+    sessionId = data.session_id;
+    if (data.errors.length) showError(panel, "The agent produced a UI the client rejected:", data.errors);
+    else applyMessages(data.messages, panel);
+    showMeta(bubble, data);
+  } catch (err) {
+    showError(panel, err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+// A button click becomes an A2UI client → agent action message.
+async function sendAction(surfaceId, button) {
+  if (busy) return;
+  const event = button.action.event;
+  const message = {
+    version: "1.0",
+    action: {
+      name: event.name,
+      surfaceId,
+      sourceComponentId: button.id,
+      timestamp: new Date().toISOString(),
+      context: event.context,
+    },
+  };
+  const chip = document.createElement("span");
+  chip.className = "chip";
+  chip.textContent = `${event.name} · ${event.context.activity} (${event.context.date})`;
+  addUser(chip);
+
+  const panel = surfaces[surfaceId].panel;
+  const bubble = panel.closest(".msg");
+  panel.querySelectorAll("button").forEach(b => b.disabled = true);
+  setBusy(true);
+  try {
+    const data = await post("/api/action", { session_id: sessionId, message });
+    if (data.errors.length) showError(panel, "The agent produced a UI the client rejected:", data.errors);
+    else applyMessages(data.messages, panel);   // same surface → updated in place
+    showMeta(bubble, { ...data, messages: [message, ...data.messages] });
+  } catch (err) {
+    showError(panel, err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = "";
+  sendChat(text);
+});
+
+function scrollDown() { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }
+</script>
+</body>
+</html>
