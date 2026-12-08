@@ -25,6 +25,8 @@ __pycache__/
 
 # LangGraph CLI runtime cache (lecture7/01_langchain)
 .langgraph_api/
+# CrewAI last-run cache (lecture7/02_crewai)
+.crewai/
 
 # IDE
 .idea/

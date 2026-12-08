@@ -36,8 +36,8 @@ pip install -r requirements.txt
 
 # 4. Install Lecture 7 per framework when you need it
 pip install -r lecture7/01_langchain/requirements.txt
-pip install -r lecture7/02_crewai/requirements.txt
 pip install -r lecture7/03_openai_agents/requirements.txt
+# CrewAI needs Python <3.14: its own venv, see lecture7/README.md
 ```
 
 ## API keys
@@ -54,7 +54,7 @@ the course. Set `USE_LOCAL_LLM=false` to switch to Google Gemini instead.
 
 | Variable | Used by | How to get it |
 |----------|---------|---------------|
-| `OPENAI_API_KEY` | **Default** — FH Lion (Lectures 5, 6, 7 LangChain + CrewAI); or OpenAI itself for Lecture 7 OpenAI Agents SDK | FH Technikum Wien, or OpenAI dashboard |
+| `OPENAI_API_KEY` | **Default** — FH Lion (Lectures 5, 6 and 7) | FH Technikum Wien |
 | `OPENAI_BASE_URL` | FH Lion endpoint URL (preset in `.env.example`) | — |
 | `USE_LOCAL_LLM` | `true` (default) → FH Lion; `false` → Gemini (Lectures 5 & 6) | — |
 | `GEMINI_API_KEY` | Only needed when `USE_LOCAL_LLM=false` | https://aistudio.google.com/app/api-keys |

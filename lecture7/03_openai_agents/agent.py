@@ -10,8 +10,8 @@ Demonstrates:
                  `LANGFUSE_SECRET_KEY` are set in `.env`. View every LLM call
                  and tool call at LANGFUSE_HOST (cloud or self-hosted).
 
-NOTE: Defaults to FH Lion (USE_LOCAL_LLM=true). Set USE_LOCAL_LLM=false to use
-      OpenAI directly with an OPENAI_API_KEY.
+NOTE: Runs on a local, OpenAI-compatible model: FH Lion or LM Studio, whatever
+      OPENAI_BASE_URL points to. No OpenAI account needed.
 
 Run:
     cd lecture7/03_openai_agents
@@ -33,17 +33,15 @@ from tools.weather_tool import get_weather_forecast as _fetch_weather
 load_dotenv()
 
 # ── Model selection ───────────────────────────────────────────────────────────
-# The OpenAI Agents SDK reads OPENAI_API_KEY and OPENAI_BASE_URL automatically.
-# Set USE_LOCAL_LLM=true to point the SDK at the FH Lion endpoint.
+# The client reads OPENAI_API_KEY and OPENAI_BASE_URL from .env: FH Lion
+# (https://lion.aida.cs.technikum-wien.at/v1) or LM Studio (http://localhost:1234/v1,
+# which answers with whatever model is loaded, any API key works).
+# A plain "Qwen/..." string would be read as a provider prefix, and the SDK
+# defaults to OpenAI's Responses API. Chat Completions works with any
+# OpenAI-compatible server (Lion, LM Studio, vLLM).
 
-_USE_LOCAL = os.getenv("USE_LOCAL_LLM", "true").lower() == "true"
-if _USE_LOCAL:
-    # A plain "Qwen/..." string would be read as a provider prefix, and the SDK
-    # defaults to OpenAI's Responses API. Chat Completions works with any
-    # OpenAI-compatible server (Lion, LM Studio, vLLM).
-    _MODEL = OpenAIChatCompletionsModel(model="Qwen/Qwen3.6-35B-A3B", openai_client=AsyncOpenAI())
-else:
-    _MODEL = "gpt-4o"
+_CLIENT = AsyncOpenAI()
+_MODEL = OpenAIChatCompletionsModel(model="Qwen/Qwen3.6-35B-A3B", openai_client=_CLIENT)
 
 
 # ── Observability (Langfuse) ──────────────────────────────────────────────────
@@ -61,8 +59,8 @@ if _LANGFUSE_ON:
 
     langfuse = get_client()                   # sets up the OpenTelemetry exporter
     OpenAIAgentsInstrumentor().instrument()   # SDK traces → Langfuse
-elif _USE_LOCAL:
-    set_tracing_disabled(True)                # OpenAI would reject the Lion key
+else:
+    set_tracing_disabled(True)                # OpenAI would reject the local key
 
 
 # ── Tool Definition ───────────────────────────────────────────────────────────
@@ -106,7 +104,7 @@ async def run_agent(user_input: str) -> str:
 
 def main():
     print("=" * 60)
-    _model_name = "Qwen3.6-35B-A3B (Lion)" if _USE_LOCAL else "GPT-4o"
+    _model_name = f"{_MODEL.model} @ {_CLIENT.base_url}"
     print("🌦️  Weather Agent — OpenAI Agents SDK")
     print(f"   Model: {_model_name}  |  Framework: OpenAI Agents SDK")
     print(f"   Tracing:  Langfuse {'ON' if _LANGFUSE_ON else 'off (set LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY)'}")
