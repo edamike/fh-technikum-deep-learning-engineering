@@ -102,7 +102,33 @@ The LangChain example exercises four pieces of the ecosystem in one file:
   change needed; LangChain auto-instruments.
 - **LangFlow** — standalone drag-and-drop UI. After `pip install langflow`,
   run `langflow run` and build the same agent visually at
-  http://localhost:7860.
+  http://localhost:7860 (see below).
+
+### The weather agent in Langflow (Section 1b)
+
+`01_langchain/langflow/` holds the same agent as a Langflow flow:
+
+| File | What it is |
+|---|---|
+| `weather_agent_flow.json` | Chat Input → Agent → Chat Output, with the weather tool connected to the agent |
+| `weather_component.py` | The `get_weather_forecast` tool as a custom component (same Open-Meteo calls as `tools/weather_tool.py`) |
+
+1. Start Langflow (`langflow run`) and import `weather_agent_flow.json`
+   (*New Flow → Import*, or drag the file onto the start page).
+2. Point the OpenAI provider at an OpenAI-compatible server: global variables
+   `OPENAI_API_KEY` and `OPENAI_BASE_URL` (FH Lion or LM Studio,
+   `http://localhost:1234/v1`), then pick the model in the **Agent** node.
+3. Open the **Playground** and ask *"Weather in Vienna tomorrow?"*. The agent
+   steps show the `get_weather_forecast` call and its JSON result.
+
+Each node is a line of `01_langchain/agent.py`:
+
+| Langflow | LangChain code |
+|---|---|
+| Chat Input / Chat Output | the `input()` / `print()` loop |
+| Agent | `create_react_agent(llm, tools, prompt)` |
+| Agent Instructions | `prompt=` |
+| Weather Forecast in Tool Mode | `@tool get_weather_forecast`: inputs with `tool_mode=True` become its parameters, the description its docstring |
 
 ### Langfuse tracing (Section 3)
 
