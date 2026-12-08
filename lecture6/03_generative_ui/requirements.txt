@@ -1,0 +1,7 @@
+# Container image for Cloud Run (see Dockerfile). Locally the repo's .venv is used.
+google-adk==2.14.0
+fastapi
+uvicorn
+requests>=2.31.0
+python-dotenv>=1.0.0
+litellm   # only for USE_LOCAL_LLM=true (FH Lion / LM Studio)

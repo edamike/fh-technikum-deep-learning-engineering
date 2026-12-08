@@ -8,7 +8,7 @@ Builds on the multi-agent system from Lecture 5 · Section 3.
 |---------|---------|
 | `01_constrained_decoding` | Force the final answer into a Pydantic schema (`output_schema`) |
 | `02_security` | Prompt injection attacks, guardrail callbacks, end-to-end attack tests |
-| `03_generative_ui` | Agent answers with an A2UI user interface, rendered in a chat client |
+| `03_generative_ui` | Agent answers with an A2UI user interface, rendered in a chat client; deploy to Cloud Run |
 | `04_testing_evaluation` | Deterministic tests, tool-trajectory evals, LLM-as-a-judge |
 
 Each section has:
