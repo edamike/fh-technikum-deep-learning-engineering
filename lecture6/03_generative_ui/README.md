@@ -47,8 +47,9 @@ buttons send an activity and a date, so it stays a travel planner.
 
 ## Deploy to Cloud Run
 
-Two ways to put an agent on a public URL. Both need a Google Cloud project with
-billing and the `gcloud` CLI (`gcloud auth login`).
+Two ways to put an agent on a public URL, plus Agent Engine as a managed
+alternative without a URL. All need a Google Cloud project with billing and
+the `gcloud` CLI (`gcloud auth login`).
 
 **Model.** FH Lion sits in the FH network (private IP), so Cloud Run cannot
 reach it. In the cloud the agents use Gemini on **Vertex AI** with the
@@ -101,13 +102,53 @@ single agent:
 - The ADK web UI is a developer tool. On a public URL anyone can see the
   prompts, the state and every session.
 
+### 3. Alternative: Agent Engine (`adk deploy agent_engine`)
+
+The same agent can run on Vertex AI Agent Engine instead of Cloud Run. ADK
+builds a container that runs `adk api_server`; Agent Engine hosts it and adds
+managed sessions, memory and Cloud Trace. There is no public URL and no web
+UI: callers need a Google login, and you chat with the agent in the **Cloud
+Console playground** that `adk deploy` links to.
+
+```bash
+gcloud auth application-default login     # the Vertex AI SDK needs ADC
+
+# .env in the agent folder (a clean copy without .venv):
+#   USE_LOCAL_LLM=false
+#   GOOGLE_CLOUD_LOCATION=global
+.venv/bin/adk deploy agent_engine <agent folder> \
+    --project=$PROJECT --region=europe-west1 --display_name=weather-agent
+```
+
+ADK prints "Ignoring GOOGLE_CLOUD_LOCATION in .env" because `--region` decides
+where the agent runs, but it still passes the value to the agent at runtime, so
+Gemini is called in `global`. Query the agent over REST with the resource URL
+that `adk deploy` prints (`${ENGINE}` with braces, so zsh does not read `:s`
+as a modifier):
+
+```bash
+TOKEN=$(gcloud auth print-access-token)
+curl -X POST "${ENGINE}:streamQuery?alt=sse" \
+    -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+    -d '{"class_method": "async_stream_query",
+         "input": {"user_id": "u1", "message": "Weather in Vienna?"}}'
+```
+
+| | Cloud Run (`adk deploy cloud_run`) | Agent Engine (`adk deploy agent_engine`) |
+|---|---|---|
+| Access | HTTPS URL, public if you allow it | Vertex AI API, Google login required |
+| UI | ADK web UI with `--with_ui` | Cloud Console playground |
+| Sessions | yours (in memory, or a database) | managed |
+| Idle cost | none, scales to zero | billed while it exists |
+
 ### Good to know
 
 - **Cold start:** with no traffic the service scales to zero. The first
   request afterwards takes a few seconds longer.
 - **429 RESOURCE_EXHAUSTED:** Vertex AI shares Gemini capacity between
   customers. A new project can hit it at peak times; send the request again.
-- **Costs:** scale to zero means no cost while idle. You pay for builds,
+- **Costs:** Cloud Run scales to zero, so it costs nothing while idle;
+  an Agent Engine instance is billed as long as it exists. You pay for builds,
   requests and Gemini tokens. Set a budget under *Billing → Budgets & alerts*.
   A budget only sends e-mails; it does not stop anything.
 - **Clean up:** `gcloud run services delete <service> --region europe-west1`,
