@@ -10,7 +10,7 @@ execution loop.
 |---------|-----------|-------|---------|
 | `01_langchain` | LangChain · LangGraph · LangSmith · LangFlow | FH Lion / Gemini | `@tool`, `create_react_agent`, LangSmith tracing, LangFlow UI |
 | `02_crewai` | CrewAI | FH Lion / Gemini (via LiteLLM) | `Agent` + `Task` + `Crew.kickoff()` |
-| `03_openai_agents` | OpenAI Agents SDK | OpenAI | `@function_tool`, `Runner.run()` |
+| `03_openai_agents` | OpenAI Agents SDK · Langfuse | FH Lion / OpenAI | `@function_tool`, `Runner.run()`, Langfuse tracing |
 
 All three share the same tool logic (`tools/weather_tool.py`) calling the
 Open-Meteo public API.
@@ -28,7 +28,7 @@ From the repo root, after installing the framework you want (see Setup below):
 # CrewAI
 (cd lecture7/02_crewai && ../../.venv/bin/python agent.py)
 
-# OpenAI Agents SDK
+# OpenAI Agents SDK + Langfuse
 (cd lecture7/03_openai_agents && ../../.venv/bin/python agent.py)
 
 # LangFlow visual builder (requires langflow installed)
@@ -61,7 +61,14 @@ LANGSMITH_API_KEY=lsv2_pt_...
 LANGSMITH_PROJECT=fh-lecture7-langchain
 
 # lecture7/03_openai_agents/.env
-OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_API_KEY=your_lion_api_key_here
+OPENAI_BASE_URL=https://lion.aida.cs.technikum-wien.at/v1
+# or USE_LOCAL_LLM=false with a real OpenAI key for gpt-4o
+
+# Optional: enable Langfuse tracing for Section 3
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_HOST=https://cloud.langfuse.com   # or your self-hosted instance
 ```
 
 ---
@@ -97,6 +104,32 @@ The LangChain example exercises four pieces of the ecosystem in one file:
   run `langflow run` and build the same agent visually at
   http://localhost:7860.
 
+### Langfuse tracing (Section 3)
+
+The OpenAI Agents SDK records a trace for every run (agent → LLM calls → tool
+calls) and normally uploads it to OpenAI. With `LANGFUSE_PUBLIC_KEY` and
+`LANGFUSE_SECRET_KEY` set, the OpenInference instrumentor sends the same spans
+via OpenTelemetry to **Langfuse** instead: an open-source alternative to
+LangSmith that you can also self-host
+(https://langfuse.com/self-hosting). Every question in the CLI becomes one
+trace with the LLM generations (prompt, answer, token count) and the
+`get_weather_forecast` call (arguments and result). Without the keys, tracing is
+switched off when running on Lion, since OpenAI would reject the Lion key.
+
+**Datasets and experiments.** `run_experiment.py` creates the dataset
+`lecture7-weather` (six questions: four cities, a city that does not exist, and an
+off-topic question), runs the agent on every item and scores each answer with
+two code checks, `called_weather_tool` and `mentions_city`:
+
+```bash
+cd lecture7/03_openai_agents
+python run_experiment.py               # run name = experiment name + timestamp
+python run_experiment.py short-prompt  # name the run after what you changed
+```
+
+In Langfuse, open **Datasets → lecture7-weather → Runs** and select several runs
+to compare scores, latency and tokens per item; each item links to its trace.
+
 ---
 
 ## Framework comparison
@@ -107,7 +140,8 @@ The LangChain example exercises four pieces of the ecosystem in one file:
 | Agent class | `create_react_agent()` | `Agent(role, goal, …)` | `Agent(name, instructions, …)` |
 | Execution | `agent.invoke({"messages": …})` | `Crew.kickoff()` | `await Runner.run(agent, input)` |
 | Async | Optional | No | Yes (native) |
-| Model provider | Pluggable (Gemini, OpenAI, …) | Pluggable via LiteLLM | OpenAI-native |
+| Model provider | Pluggable (Gemini, OpenAI, …) | Pluggable via LiteLLM | OpenAI-native, any OpenAI-compatible server via `OpenAIChatCompletionsModel` |
+| Tracing | LangSmith (auto) | — | Built in; Langfuse via OpenTelemetry |
 | Multi-agent | LangGraph workflows | Crew + Process orchestration | Agent handoffs |
 | Abstraction | Low-level, composable | High-level, role-based | Minimal, opinionated |
 | Schema source | Docstring + type hints | Docstring + type hints | Docstring + type hints |
@@ -117,7 +151,7 @@ The LangChain example exercises four pieces of the ecosystem in one file:
 1. **Tool registration is nearly identical** across all three — Python type hints and docstrings are the universal schema language.
 2. **CrewAI is the most opinionated**: you think in *roles*, *goals*, and *tasks* rather than raw prompts.
 3. **LangChain is the most flexible**: the LangGraph layer lets you build arbitrary state machines, not just ReAct loops.
-4. **OpenAI Agents SDK is the simplest**: minimal API surface, but locked to OpenAI models out of the box.
+4. **OpenAI Agents SDK is the simplest**: minimal API surface, OpenAI-first (other servers need `OpenAIChatCompletionsModel`).
 5. **The underlying pattern is always the same**: prompt → LLM decides to call tool → tool runs → LLM synthesises response.
 
 ---
@@ -126,4 +160,4 @@ The LangChain example exercises four pieces of the ecosystem in one file:
 
 1. Add structured output (like Lecture 6 · Section 1) to each framework — compare how each handles JSON response schemas.
 2. Add a second tool (e.g. air quality) and observe how each framework handles multi-tool selection.
-3. Benchmark: run the same query on all three and compare latency, token usage, and response quality.
+3. Benchmark: run the same query on all three and compare latency, token usage, and response quality. For Section 3, change the instructions or the model and compare two `run_experiment.py` runs in Langfuse.

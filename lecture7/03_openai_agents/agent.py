@@ -6,9 +6,12 @@ Demonstrates:
 - OpenAI Agents SDK primitives: Agent, Runner, @function_tool
 - Async execution model with Runner.run()
 - Built-in tool-call loop and tracing
+- **Langfuse** — open-source tracing when `LANGFUSE_PUBLIC_KEY` and
+                 `LANGFUSE_SECRET_KEY` are set in `.env`. View every LLM call
+                 and tool call at LANGFUSE_HOST (cloud or self-hosted).
 
-NOTE: This implementation requires an OPENAI_API_KEY (not GEMINI_API_KEY)
-      because the OpenAI Agents SDK natively targets OpenAI models.
+NOTE: Defaults to FH Lion (USE_LOCAL_LLM=true). Set USE_LOCAL_LLM=false to use
+      OpenAI directly with an OPENAI_API_KEY.
 
 Run:
     cd lecture7/03_openai_agents
@@ -20,7 +23,8 @@ import json
 import os
 
 from dotenv import load_dotenv
-from agents import Agent, Runner, function_tool
+from agents import Agent, OpenAIChatCompletionsModel, Runner, function_tool, set_tracing_disabled
+from openai import AsyncOpenAI
 
 from tools.weather_tool import get_weather_forecast as _fetch_weather
 
@@ -33,7 +37,32 @@ load_dotenv()
 # Set USE_LOCAL_LLM=true to point the SDK at the FH Lion endpoint.
 
 _USE_LOCAL = os.getenv("USE_LOCAL_LLM", "true").lower() == "true"
-_MODEL = "Qwen/Qwen3.6-35B-A3B" if _USE_LOCAL else "gpt-4o"
+if _USE_LOCAL:
+    # A plain "Qwen/..." string would be read as a provider prefix, and the SDK
+    # defaults to OpenAI's Responses API. Chat Completions works with any
+    # OpenAI-compatible server (Lion, LM Studio, vLLM).
+    _MODEL = OpenAIChatCompletionsModel(model="Qwen/Qwen3.6-35B-A3B", openai_client=AsyncOpenAI())
+else:
+    _MODEL = "gpt-4o"
+
+
+# ── Observability (Langfuse) ──────────────────────────────────────────────────
+# The SDK records a trace for every run (agent → LLM calls → tool calls) and by
+# default uploads it to OpenAI. The OpenInference instrumentor replaces that
+# exporter and sends the same spans via OpenTelemetry to Langfuse instead:
+#   LANGFUSE_PUBLIC_KEY=pk-lf-...
+#   LANGFUSE_SECRET_KEY=sk-lf-...
+#   LANGFUSE_HOST=https://cloud.langfuse.com   # or http://localhost:3000
+_LANGFUSE_ON = bool(os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"))
+
+if _LANGFUSE_ON:
+    from langfuse import get_client
+    from openinference.instrumentation.openai_agents import OpenAIAgentsInstrumentor
+
+    langfuse = get_client()                   # sets up the OpenTelemetry exporter
+    OpenAIAgentsInstrumentor().instrument()   # SDK traces → Langfuse
+elif _USE_LOCAL:
+    set_tracing_disabled(True)                # OpenAI would reject the Lion key
 
 
 # ── Tool Definition ───────────────────────────────────────────────────────────
@@ -80,6 +109,7 @@ def main():
     _model_name = "Qwen3.6-35B-A3B (Lion)" if _USE_LOCAL else "GPT-4o"
     print("🌦️  Weather Agent — OpenAI Agents SDK")
     print(f"   Model: {_model_name}  |  Framework: OpenAI Agents SDK")
+    print(f"   Tracing:  Langfuse {'ON' if _LANGFUSE_ON else 'off (set LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY)'}")
     print("=" * 60)
     print("Type your question (or 'exit' to quit).\n")
 
@@ -93,6 +123,9 @@ def main():
 
         response = asyncio.run(run_agent(user_input))
         print(f"\n[agent]: {response}\n")
+
+    if _LANGFUSE_ON:
+        langfuse.flush()   # send buffered spans before the process exits
 
 
 if __name__ == "__main__":
