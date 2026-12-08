@@ -142,6 +142,27 @@ trace with the LLM generations (prompt, answer, token count) and the
 `get_weather_forecast` call (arguments and result). Without the keys, tracing is
 switched off when running on Lion, since OpenAI would reject the Lion key.
 
+**Where Langfuse runs.** The agent only needs three values in the repo's `.env`;
+where they come from depends on how you run Langfuse:
+
+| Option | Setup | Good for |
+|---|---|---|
+| **Langfuse Cloud** | Sign up at https://cloud.langfuse.com (EU) or https://us.cloud.langfuse.com (US), create a project, copy its keys. Free tier available. | The quickest start, nothing to install |
+| **Self-hosted with Docker Compose** | `git clone https://github.com/langfuse/langfuse.git && cd langfuse && docker compose up -d`, then open http://localhost:3000, sign up, create a project, copy its keys | Traces stay on your machine; needs Docker and a few GB of images |
+| **Self-hosted on Kubernetes or a cloud** | Helm chart and cloud templates, see https://langfuse.com/self-hosting | A shared instance for a team or a course |
+
+```bash
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_HOST=https://cloud.langfuse.com   # or http://localhost:3000
+```
+
+For the Docker Compose option: Langfuse's compose file publishes Postgres on
+port 5432, the same port as the Lecture 5 persistence database. Stop that one
+first, or remove the Postgres `ports:` entry in Langfuse's `docker-compose.yml`.
+Its default secrets (marked `CHANGEME`) are fine on a laptop, never on a shared
+server.
+
 **Datasets and experiments.** `run_experiment.py` creates the dataset
 `lecture7-weather` (six questions: four cities, a city that does not exist, and an
 off-topic question), runs the agent on every item and scores each answer with
